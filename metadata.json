@@ -1,0 +1,6 @@
+{
+  "name": "DocuMind AI",
+  "description": "Full-stack document intelligence platform powered by Python FastAPI, OCR, Data Science analytics, and Gemini AI.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

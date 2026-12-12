@@ -1,0 +1,32 @@
+databases:
+  - name: documind-postgres
+    # Render Free Postgres expires after 30 days; switch to Starter or external free Postgres (Neon/Supabase) via DATABASE_URL for long-term persistence.
+    plan: free
+
+services:
+  - type: web
+    name: documind-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    # Persistent disk mount on Render requires a paid Starter plan (uncomment on paid plan):
+    # disk:
+    #   name: documind-storage
+    #   mountPath: /app/storage
+    #   sizeGB: 5
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: documind-postgres
+          property: connectionString
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: STORAGE_BACKEND
+        value: local
+      - key: LOCAL_STORAGE_DIR
+        value: /app/storage
+      - key: SERVE_FRONTEND
+        value: "true"

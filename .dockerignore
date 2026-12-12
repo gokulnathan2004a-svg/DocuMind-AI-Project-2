@@ -1,0 +1,15 @@
+node_modules/
+.venv/
+dist/
+storage/
+.git/
+.pytest_cache/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite*
+.env
+.env.*
+!.env.example
+.DS_Store
