@@ -63,9 +63,18 @@ def test_multistage_dockerfile_and_start_port_binding():
     assert "COPY --from=frontend-builder /app/dist ./dist" in dockerfile
     assert "0.0.0.0 --port ${PORT" in dockerfile
 
-    pkg = (root / "package.json").read_text(encoding="utf-8")
-    assert "0.0.0.0 --port ${PORT" in pkg
-    assert ":-3000" not in pkg
+    pkg_raw = (root / "package.json").read_text(encoding="utf-8")
+    assert "0.0.0.0 --port ${PORT" in pkg_raw
+    assert ":-3000" not in pkg_raw
+
+    import json
+
+    pkg = json.loads(pkg_raw)
+    esbuild_spec = pkg["devDependencies"]["esbuild"]
+    assert esbuild_spec.startswith("^0.27.") or esbuild_spec.startswith("^0.28.")
+    assert "RUN npm ci" in dockerfile
+    assert "--force" not in dockerfile and "--legacy-peer-deps" not in dockerfile
+    assert (root / "package-lock.json").is_file()
 
 
 def test_render_nginx_and_compose_hardening():
@@ -100,6 +109,8 @@ def test_render_nginx_and_compose_hardening():
     assert "HEALTHCHECK" in df_back and "/api/health" in df_back
     assert "STORAGE_BACKEND=local" in df_back
     assert "HEALTHCHECK" in df_front and "127.0.0.1:80/" in df_front
+    assert "RUN npm ci" in df_front
+    assert "--force" not in df_front and "--legacy-peer-deps" not in df_front
 
 
 def test_project_zip_includes_root_dockerfile_and_deployment_files():
@@ -122,6 +133,8 @@ def test_project_zip_includes_root_dockerfile_and_deployment_files():
             "Dockerfile",
             ".dockerignore",
             "package.json",
+            "package-lock.json",
+            "bun.lock",
             "render.yaml",
             "DEPLOYMENT.md",
             "backend/main.py",

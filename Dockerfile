@@ -2,8 +2,8 @@
 FROM node:22-alpine AS frontend-builder
 WORKDIR /app
 
-COPY package.json bun.lock* package-lock.json* ./
-RUN npm install
+COPY package.json package-lock.json ./
+RUN npm ci
 
 ARG VITE_API_BASE_URL=""
 ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}

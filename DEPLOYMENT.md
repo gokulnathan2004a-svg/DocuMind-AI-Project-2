@@ -8,7 +8,7 @@ Because DocuMind AI uses a **Python FastAPI + OCR + Data Science** backend toget
 
 ## Package Lockfile Note
 
-The repository uses `bun.lock` for local workspace package tracking. Both `./Dockerfile` and `infrastructure/Dockerfile.frontend` copy `package.json bun.lock* package-lock.json* ./` and install dependencies via `npm install`, so a separate `package-lock.json` is not required and is intentionally omitted to avoid conflicting lockfiles.
+The repository includes `package-lock.json` for reproducible `npm ci` installs inside `./Dockerfile` and `infrastructure/Dockerfile.frontend`, while keeping `bun.lock` synchronized with `package.json` for local Bun workspace compatibility.
 
 ## Required Environment Variables
 
