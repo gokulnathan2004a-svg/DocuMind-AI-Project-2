@@ -35,7 +35,7 @@ The repository includes `package-lock.json` for reproducible `npm ci` installs i
 
 ## Option 2: Google Cloud Run via Multi-Stage `./Dockerfile`
 
-The root `./Dockerfile` builds React/Vite (`node:22-alpine`), installs `tesseract-ocr` + `backend/requirements.txt` (`python:3.11-slim`), copies `dist/`, and starts `python3 -m uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8080}`.
+The root `./Dockerfile` builds React/Vite (`node:22-bookworm-slim`), installs `tesseract-ocr` + `backend/requirements.txt` (`python:3.11-slim`), copies `dist/`, and starts `python3 -m uvicorn backend.main:app --host 0.0.0.0 --port ${PORT:-8080}`.
 
 ```bash
 gcloud run deploy documind-ai \

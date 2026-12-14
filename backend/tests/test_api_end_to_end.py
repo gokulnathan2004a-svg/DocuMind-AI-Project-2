@@ -1,6 +1,7 @@
 import hashlib
 import io
 import time
+from unittest.mock import patch
 from docx import Document as DocxDocument
 from fastapi.testclient import TestClient
 from PIL import Image, ImageDraw
@@ -8,6 +9,17 @@ import pymupdf
 import pytest
 
 from backend.main import app
+from backend.services.gemini_service import gemini_service
+
+
+@pytest.fixture(autouse=True)
+def _skip_live_gemini_enrichment():
+    with patch.object(
+        gemini_service,
+        "enrich_extraction",
+        side_effect=RuntimeError("Deterministic offline mode for E2E test"),
+    ):
+        yield
 
 
 @pytest.fixture(scope="module")

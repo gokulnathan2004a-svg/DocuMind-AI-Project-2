@@ -57,7 +57,7 @@ def test_multistage_dockerfile_and_start_port_binding():
 
     root = Path(__file__).resolve().parent.parent.parent
     dockerfile = (root / "Dockerfile").read_text(encoding="utf-8")
-    assert "FROM node:" in dockerfile
+    assert "FROM node:22-bookworm-slim" in dockerfile
     assert "FROM python:3.11-slim" in dockerfile
     assert "tesseract-ocr" in dockerfile
     assert "COPY --from=frontend-builder /app/dist ./dist" in dockerfile
@@ -74,7 +74,16 @@ def test_multistage_dockerfile_and_start_port_binding():
     assert esbuild_spec.startswith("^0.27.") or esbuild_spec.startswith("^0.28.")
     assert "RUN npm ci" in dockerfile
     assert "--force" not in dockerfile and "--legacy-peer-deps" not in dockerfile
-    assert (root / "package-lock.json").is_file()
+    lock_path = root / "package-lock.json"
+    assert lock_path.is_file()
+    lock_packages = json.loads(lock_path.read_text(encoding="utf-8")).get("packages", {})
+    for native_pkg in (
+        "node_modules/@rolldown/binding-linux-x64-gnu",
+        "node_modules/@rolldown/binding-linux-x64-musl",
+        "node_modules/@rolldown/binding-linux-arm64-gnu",
+    ):
+        assert native_pkg in lock_packages, f"Missing {native_pkg} in package-lock.json"
+        assert lock_packages[native_pkg].get("resolved"), f"Missing resolved URL for {native_pkg}"
 
 
 def test_render_nginx_and_compose_hardening():
@@ -109,6 +118,7 @@ def test_render_nginx_and_compose_hardening():
     assert "HEALTHCHECK" in df_back and "/api/health" in df_back
     assert "STORAGE_BACKEND=local" in df_back
     assert "HEALTHCHECK" in df_front and "127.0.0.1:80/" in df_front
+    assert "FROM node:22-bookworm-slim" in df_front
     assert "RUN npm ci" in df_front
     assert "--force" not in df_front and "--legacy-peer-deps" not in df_front
 

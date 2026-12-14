@@ -1,5 +1,5 @@
 # Stage 1: Build React + Vite production assets
-FROM node:22-alpine AS frontend-builder
+FROM node:22-bookworm-slim AS frontend-builder
 WORKDIR /app
 
 COPY package.json package-lock.json ./

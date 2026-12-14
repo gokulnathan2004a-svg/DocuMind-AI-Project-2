@@ -10,20 +10,3 @@ storage/
 *.sqlite3
 .pytest_cache/
 DocuMind-AI-Project-2.zip
-
-# Environment secrets
-.env.*
-!.env.example
-
-# Python environments
-venv/
-env/
-
-# Logs and cache
-*.log
-.mypy_cache/
-.ruff_cache/
-.coverage
-
-# Local databases
-*.db-journal

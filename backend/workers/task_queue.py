@@ -145,9 +145,33 @@ def process_document_sync(document_id: str, job_id: Optional[str] = None) -> Non
         doc.missing_fields_json = missing_fields
         doc.confidence_score = confidence
         doc.processing_time_ms = int((time.perf_counter() - start_ts) * 1000)
+        db.flush()
         doc.risk_analysis_json = compute_document_risks(doc, db)
         doc.status = "completed"
         doc.updated_at = datetime.now(timezone.utc)
+
+        # Ensure concurrent batch uploads flag both invoices when duplicate invoice numbers are detected
+        inv_no = (extracted.get("important_fields") or {}).get("invoice_number")
+        if inv_no and any(
+            f.get("risk_category") == "Duplicate Invoice Number"
+            for f in (doc.risk_analysis_json or {}).get("findings", [])
+        ):
+            peer_docs = (
+                db.query(Document)
+                .filter(
+                    Document.user_id == doc.user_id,
+                    Document.id != doc.id,
+                    Document.status == "completed",
+                )
+                .all()
+            )
+            norm_inv = str(inv_no).strip().lower()
+            for peer in peer_docs:
+                peer_inv = ((peer.extracted_data_json or {}).get("important_fields") or {}).get("invoice_number")
+                if peer_inv and str(peer_inv).strip().lower() == norm_inv:
+                    peer_findings = (peer.risk_analysis_json or {}).get("findings", [])
+                    if not any(f.get("risk_category") == "Duplicate Invoice Number" for f in peer_findings):
+                        peer.risk_analysis_json = compute_document_risks(peer, db)
 
         if job:
             job.status = "completed"
